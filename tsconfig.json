@@ -17,9 +17,25 @@
     "strictBindCallApply": false,
     "forceConsistentCasingInFileNames": false,
     "noFallthroughCasesInSwitch": false,
-    "paths": {
-      "@modules/*": ["src/modules/*"],
-      "@common/*": ["src/common/*"]
-    }
-  }
+    "esModuleInterop": true
+  },
+  "include": [
+    "src/index.ts",
+    "src/app.ts",
+    "src/routes/**/*.ts",
+    "src/indexer/**/*.ts",
+    "src/services/**/*.ts",
+    "src/middleware/**/*.ts",
+    "src/db/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "tests",
+    "src/modules",
+    "src/main.ts",
+    "src/app.module.ts",
+    "src/common",
+    "src/config"
+  ]
 }

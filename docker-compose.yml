@@ -1,84 +1,41 @@
-version: '3.8'
-
 services:
-  postgres:
+  db:
     image: postgres:15-alpine
-    container_name: slbackend_postgres
+    container_name: barrow_postgres
     restart: unless-stopped
     ports:
-      - '5432:5432'
+      - "5432:5432"
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: slbackend
+      POSTGRES_USER: barrow
+      POSTGRES_PASSWORD: barrow
+      POSTGRES_DB: barrow
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      test: ["CMD-SHELL", "pg_isready -U barrow"]
       interval: 10s
       timeout: 5s
       retries: 5
 
-  redis:
-    image: redis:7-alpine
-    container_name: slbackend_redis
-    restart: unless-stopped
-    ports:
-      - '6379:6379'
-    volumes:
-      - redis_data:/data
-    healthcheck:
-      test: ['CMD', 'redis-cli', 'ping']
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  meilisearch:
-    image: getmeili/meilisearch:v1.5
-    container_name: slbackend_meilisearch
-    restart: unless-stopped
-    ports:
-      - '7700:7700'
-    environment:
-      MEILI_MASTER_KEY: masterKey
-      MEILI_ENV: development
-    volumes:
-      - meilisearch_data:/meili_data
-    healthcheck:
-      test: ['CMD', 'curl', '-f', 'http://localhost:7700/health']
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  app:
+  api:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: slbackend_app
+    container_name: barrow_api
     restart: unless-stopped
     ports:
-      - '3000:3000'
+      - "4000:4000"
     environment:
-      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/slbackend
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
-      MEILISEARCH_HOST: http://meilisearch:7700
-      MEILISEARCH_API_KEY: masterKey
-      NODE_ENV: development
-      PORT: 3000
+      PORT: 4000
+      DATABASE_URL: postgresql://barrow:barrow@db:5432/barrow
+      STELLAR_NETWORK: testnet
+      SOROBAN_RPC_URL: https://soroban-testnet.stellar.org
     depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      meilisearch:
+      db:
         condition: service_healthy
     volumes:
       - ./src:/app/src
       - ./prisma:/app/prisma
-    command: sh -c "npx prisma migrate deploy && npm run start:dev"
 
 volumes:
   postgres_data:
-  redis_data:
-  meilisearch_data:
